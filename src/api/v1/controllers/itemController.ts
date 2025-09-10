@@ -42,24 +42,22 @@ export const createItem = async (
             res.status(HTTP_STATUS.BAD_REQUEST).json({
                 message: "Item name is required",
             });
-        }
-
-        if (!req.body.description) {
+        } else if (!req.body.description) {
             res.status(HTTP_STATUS.BAD_REQUEST).json({
                 message: "Item dscription is required",
             });
+        } else {
+            // Extract only the fields we want (destructuring)
+            // const name: string = req.body.name;
+            // const description: string = req.body.description;
+            const { name, description } = req.body;
+
+            const newItem: Item = await itemService.createItem({ name, description });
+            res.status(HTTP_STATUS.CREATED).json({
+                message: "Item created successfully",
+                data: newItem,
+            });
         }
-
-        // Extract only the fields we want (destructuring)
-        // const name: string = req.body.name;
-        // const description: string = req.body.description;
-        const { name, description } = req.body;
-
-        const newItem: Item = await itemService.createItem({ name, description });
-        res.status(HTTP_STATUS.CREATED).json({
-            message: "Item created successfully",
-            data: newItem,
-        });
     } catch (error: unknown) {
         next(error);
     }
